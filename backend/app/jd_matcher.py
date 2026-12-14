@@ -196,6 +196,9 @@ JOB DESCRIPTION:
                 "importance": importance,
             })
 
+    if not validated_skills:
+        raise ValueError("No technical requirements to score")
+
     def validate_qualifications(items: list) -> list[dict]:
         validated = []
 

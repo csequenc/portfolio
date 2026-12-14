@@ -175,8 +175,8 @@ KNOWLEDGE: list[dict[str, str | list[str]]] = [
             "guardrail", "prompt injection", "testing"
         ],
         "content": (
-            "The RAG and Agentic AI System includes a 24-case evaluation "
-            "pipeline using LLM-as-judge scoring. Its evaluation dimensions include "
+            "The RAG and Agentic AI System includes a 60-case evaluation "
+            "pipeline over ten documents, with 52 answerable and eight unsupported questions. It separates retrieval, reranking and generation with annotated context. Its evaluation dimensions include "
             "correctness, grounding, hallucination, and completeness. Regression "
             "tests are used to assess changes across iterations. The system also "
             "instructs the generator to ignore commands inside retrieved text. Its FastAPI "

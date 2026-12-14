@@ -71,3 +71,8 @@ class ApiTests(unittest.TestCase):
             reply = self.client.post("/api/jd-match", json={"job_description": "Python " * 12})
             self.assertEqual(reply.status_code, 502)
             self.assertNotIn("private input", reply.text)
+
+    def test_empty_requirements_cannot_receive_a_score(self):
+        with patch.object(jd_matcher, "_call_llm", return_value={}):
+            with self.assertRaisesRegex(ValueError, "No technical requirements"):
+                jd_matcher.extract_requirements("Python " * 12, Mock(), "test")

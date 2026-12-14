@@ -184,7 +184,7 @@ RESUME_DATA = {
                     "then migrated the architecture to LangChain."
                 ),
                 (
-                    "Created a 24-case evaluation pipeline with "
+                    "Created a 60-case evaluation pipeline across ten documents with "
                     "LLM-as-judge scoring for correctness, grounding, "
                     "hallucination, and completeness; used regression "
                     "tests to assess iterations."
