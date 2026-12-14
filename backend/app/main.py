@@ -9,8 +9,11 @@ from typing import Literal
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from groq import Groq
-from pydantic import BaseModel, Field
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from groq import Groq
+from pydantic import BaseModel, ConfigDict, Field
 
 from .rate_limit import RequestWindow
 from .knowledge import retrieve
@@ -27,13 +30,13 @@ app = FastAPI(
 _requests = RequestWindow()
 
 origins = [
-    origin.strip()
+    origin.strip().rstrip("/")
     for origin in os.getenv(
         "FRONTEND_ORIGINS",
-        "http://localhost:5173,http://127.0.0.1:5173",
+        "https://ishaan-portfolio-kappa.vercel.app,http://localhost:5173,http://127.0.0.1:5173",
     ).split(",")
     if origin.strip()
-]
+] or ["https://ishaan-portfolio-kappa.vercel.app", "http://localhost:5173"]
 
 app.add_middleware(
     CORSMiddleware,
@@ -48,12 +51,16 @@ app.add_middleware(
 # Request and response models
 # ---------------------------------------------------------------------
 
-class HistoryMessage(BaseModel):
+class InputModel(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+
+class HistoryMessage(InputModel):
     role: Literal["user", "assistant"]
     content: str = Field(min_length=1, max_length=2000)
 
 
-class ChatRequest(BaseModel):
+class ChatRequest(InputModel):
     message: str = Field(min_length=1, max_length=2000)
     history: list[HistoryMessage] = Field(default_factory=list, max_length=8)
 
@@ -63,7 +70,7 @@ class ChatResponse(BaseModel):
     sources: list[str]
 
 
-class JDMatchRequest(BaseModel):
+class JDMatchRequest(InputModel):
     job_description: str = Field(
         min_length=50,
         max_length=12000,
@@ -76,7 +83,7 @@ class JDMatchRequest(BaseModel):
 
 @lru_cache(maxsize=1)
 def get_client() -> Groq:
-    api_key = os.getenv("GROQ_API_KEY")
+    api_key = os.getenv("GROQ_API_KEY", "").strip()
 
     if not api_key:
         raise HTTPException(
@@ -84,7 +91,8 @@ def get_client() -> Groq:
             detail="The AI assistant is not configured yet. Add GROQ_API_KEY to the backend environment.",
         )
 
-    return Groq(api_key=api_key)
+    from groq import Groq
+    return Groq(api_key=api_key, timeout=25.0, max_retries=0)
 
 
 # ---------------------------------------------------------------------
@@ -126,7 +134,10 @@ def chat(payload: ChatRequest, request: Request) -> ChatResponse:
 
     # Retrieve only for the current question.
     # Do not pull old topics into unrelated questions.
-    sources = [] if is_greeting else retrieve(payload.message)
+    if is_greeting:
+        return ChatResponse(answer="Hi! Ask me about Ishaan’s projects, skills or experience.", sources=[])
+
+    sources = retrieve(payload.message)
 
     context = "\n\n".join(
         f"[{item['title']}]\n{item['content']}"
@@ -183,17 +194,15 @@ PORTFOLIO CONTEXT:
 """
 
 
-    # Don't feed old conversation into a greeting.
     messages = [
         {"role": "system", "content": system_prompt}
     ]
 
-    if not is_greeting:
-        for item in payload.history[-6:]:
-            messages.append({
-                "role": item.role,
-                "content": item.content,
-            })
+    for item in payload.history[-6:]:
+        messages.append({
+            "role": item.role,
+            "content": item.content,
+        })
 
     messages.append({
         "role": "user",
@@ -208,10 +217,9 @@ PORTFOLIO CONTEXT:
             max_completion_tokens=300,
         )
 
-        answer = (
-            completion.choices[0].message.content
-            or "I couldn't produce an answer just now. Please try again."
-        )
+        answer = completion.choices[0].message.content
+        if not isinstance(answer, str) or not answer.strip():
+            raise ValueError("Empty assistant response")
 
         return ChatResponse(
             answer=answer.strip(),

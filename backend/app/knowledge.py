@@ -7,7 +7,31 @@ from functools import lru_cache
 
 import numpy as np
 
-from .embeddings import embed_texts
+import logging
+import re
+from threading import Lock
+from time import monotonic
+
+_retry_at = 0.0
+_engine_lock = Lock()
+
+
+def embed_texts(texts):
+    from .embeddings import embed_texts as encode
+
+    return encode(texts)
+
+
+def _keyword_matches(question, limit):
+    words = set(re.findall(r"[a-z0-9]+", question.casefold()))
+
+    def rank(item):
+        title = set(re.findall(r"[a-z0-9]+", item["title"].casefold()))
+        tags = {tag.casefold() for tag in item["keywords"]}
+        return 2 * len(words & tags) + len(words & title)
+
+    ranked = sorted(KNOWLEDGE, key=rank, reverse=True)
+    return [item for item in ranked if rank(item)][:limit]
 
 
 KNOWLEDGE: list[dict[str, str | list[str]]] = [
@@ -231,11 +255,19 @@ def retrieve(
     if not question or limit <= 0:
         return []
 
-    question_vector = embed_texts([question])[0]
-    knowledge_vectors = _knowledge_vectors()
-
-    # Embeddings are L2-normalized, so dot product gives cosine similarity.
-    similarities = knowledge_vectors @ question_vector
+    global _retry_at
+    with _engine_lock:
+        if monotonic() < _retry_at:
+            return _keyword_matches(question, limit)
+        try:
+            question_vector = embed_texts([question])[0]
+            similarities = _knowledge_vectors() @ question_vector
+            if not np.isfinite(similarities).all():
+                raise ValueError("Invalid similarity")
+        except Exception as exc:
+            _retry_at = monotonic() + 60
+            logging.getLogger(__name__).warning("Keyword fallback: %s", type(exc).__name__)
+            return _keyword_matches(question, limit)
 
     ranked_indices = np.argsort(similarities)[::-1]
 
