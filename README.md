@@ -1,4 +1,4 @@
-# I. - Personal Portfolio
+# Ishaan Maheshwari · Portfolio
 
 A minimal, interactive, desktop-inspired personal portfolio built to showcase my profile, projects, technical skills, and resume, with integrated AI-powered features.
 
@@ -271,3 +271,9 @@ Automatic GitHub repository extraction is not part of the current implementation
 ---
 
 *Built as a personal portfolio and an exploration of interactive frontend design, backend development, and applied AI integration.*
+
+## API request limits
+
+Chat and job-description matching share a rolling budget of 20 requests per client IP per minute. Excess requests return HTTP 429. The counters live in one server process. Workers have independent counters and clients behind the same visible IP share a budget.
+
+To test expiry and client isolation offline, run `python -m unittest test_rate_limit` inside `backend/`.
