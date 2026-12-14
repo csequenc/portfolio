@@ -85,15 +85,15 @@ function Projects() {
       <p>Systems, experiments, and the reasoning behind them.</p>
     </div>
     <div className="projects-content">
-      <div className="project-list" role="tablist" aria-label="Projects">
+      <div className="project-list" role="group" aria-label="Projects">
         {projects.map((p, i) => <button
           key={p.id}
           className={`project-tab ${selected === p.id ? 'selected' : ''}`}
           onClick={() => setSelected(p.id)}
-          role="tab"
-          aria-selected={selected === p.id}
+          aria-controls="project-detail"
+          aria-pressed={selected === p.id}
         >
-          <span className="project-index">0{i + 1}</span>
+          <span className="project-index">{String(i + 1).padStart(2, '0')}</span>
           <span className="project-tab-copy"><strong>{p.title}</strong><small>{p.subtitle}</small></span>
           <ChevronRight size={16} />
         </button>)}
@@ -101,6 +101,8 @@ function Projects() {
       <AnimatePresence mode="wait">
         <motion.article
           key={active.id}
+          id="project-detail"
+          aria-label={active.title}
           className="project-detail"
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
@@ -109,7 +111,7 @@ function Projects() {
         >
           <div className="detail-top">
             <span className="eyebrow">{active.status}</span>
-            <span className="detail-counter">{String(projects.findIndex(p => p.id === active.id) + 1).padStart(2, '0')} / 03</span>
+            <span className="detail-counter">{String(projects.findIndex(p => p.id === active.id) + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}</span>
           </div>
           <h3>{active.title}</h3>
           <p className="detail-subtitle">{active.subtitle}</p>

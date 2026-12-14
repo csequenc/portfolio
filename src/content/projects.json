@@ -1,50 +1,93 @@
 [
   {
-    "id":"memorymesh",
-    "title":"MemoryMesh",
-    "subtitle":"Conflict-aware AI memory engine",
-    "status":"Independent project",
-    "summary":"A persistent memory system that turns natural-language statements into structured facts, retrieves semantically related memories, and reasons about how new information relates to what is already known.",
-    "bullets":[
+    "id": "memorymesh",
+    "title": "MemoryMesh",
+    "subtitle": "Conflict-aware AI memory engine",
+    "status": "Independent project",
+    "summary": "A persistent memory system that turns natural-language statements into structured facts, retrieves semantically related memories, and reasons about how new information relates to what is already known.",
+    "bullets": [
       "Built structured memory extraction, semantic retrieval, conversational querying, and a FastAPI backend.",
       "Separated LLM-based semantic judgment from deterministic resolution and database state changes.",
       "Implemented duplicate, superseding, coexisting, conflicting, and unrelated memory outcomes.",
       "Evaluated resolution across 25 scenarios: 21 passed (84%), with judgment-sensitive cases documented."
     ],
-    "stack":["Python","FastAPI","Groq","Sentence Transformers","SQLAlchemy","SQLite","React","TypeScript","Cytoscape.js"],
-    "github":"https://github.com/csequenc/MemoryMesh",
-    "featured":true
+    "stack": [
+      "Python",
+      "FastAPI",
+      "Groq",
+      "Sentence Transformers",
+      "SQLAlchemy",
+      "SQLite",
+      "React",
+      "TypeScript",
+      "Cytoscape.js"
+    ],
+    "github": "https://github.com/csequenc/MemoryMesh",
+    "featured": true
   },
   {
-    "id":"lora-dora",
-    "title":"LoRA vs. DoRA",
-    "subtitle":"A rank-8 case study on text-to-SQL",
-    "status":"Independent research project",
-    "summary":"A controlled comparison of rank-8 LoRA and DoRA fine-tuning on Qwen2.5-1.5B for the Spider text-to-SQL task, with repeated seeds and execution-based evaluation.",
-    "bullets":[
+    "id": "lora-dora",
+    "title": "LoRA vs. DoRA",
+    "subtitle": "A rank-8 case study on text-to-SQL",
+    "status": "Independent research project",
+    "summary": "A controlled comparison of rank-8 LoRA and DoRA fine-tuning on Qwen2.5-1.5B for the Spider text-to-SQL task, with repeated seeds and execution-based evaluation.",
+    "bullets": [
       "Compared identical hyperparameters using execution accuracy on 300 held-out examples.",
-      "Repeated experiments across three seeds; 89.7% per-example agreement and query-complexity analysis indicated the accuracy gap was indistinguishable from training noise.",
-      "Measured approximately 20% lower DoRA training throughput and traced the cost to per-step weight-norm computation.",
+      "Across three seeds, LoRA and DoRA agreed on correctness for 87.67% to 89.67% of examples. The accuracy lead changed hands.",
+      "Compared seed 44 training times. LoRA took 3h 04m and DoRA took 3h 22m.",
       "Documented methodology, results, and reproducible evaluation tooling."
     ],
-    "stack":["Python","PyTorch","PEFT","Hugging Face Transformers","Qwen2.5-1.5B","Spider"],
-    "github":"https://github.com/csequenc",
-    "featured":true
+    "stack": [
+      "Python",
+      "PyTorch",
+      "PEFT",
+      "Hugging Face Transformers",
+      "Qwen2.5-1.5B",
+      "Spider"
+    ],
+    "github": "https://github.com/csequenc/lora-vs-dora-spider",
+    "featured": true
   },
   {
-    "id":"rag-agent",
-    "title":"RAG & Agentic AI System",
-    "subtitle":"Grounded retrieval and tool-calling workflows",
-    "status":"Independent project",
-    "summary":"A modular retrieval-augmented generation and tool-calling system built from first principles, evaluated for correctness, grounding, hallucination, and completeness.",
-    "bullets":[
+    "id": "rag-agent",
+    "title": "RAG & Agentic AI System",
+    "subtitle": "Grounded retrieval and tool-calling workflows",
+    "status": "Independent project",
+    "summary": "A modular retrieval-augmented generation and tool-calling system built from first principles, evaluated for correctness, grounding, hallucination, and completeness.",
+    "bullets": [
       "Built modular RAG workflows with Sentence Transformers and FAISS, then migrated the architecture to LangChain.",
-      "Created a gold-question evaluation pipeline with LLM-as-judge scoring and regression tests.",
-      "Implemented and evaluated a prompt-injection guardrail.",
+      "Built a 24-case evaluation set with evidence spans, cross-document questions and abstention checks.",
+      "Compared four chunk sizes with an offline lexical retriever. At top five, 400-character chunks recovered all annotated evidence for 18 of 20 answerable questions.",
       "Exposed the system through a FastAPI REST API with structured request logging."
     ],
-    "stack":["Python","LangChain","Sentence Transformers","FAISS","Groq","FastAPI"],
-    "github":"https://github.com/csequenc/ai-rag-agent",
-    "featured":true
+    "stack": [
+      "Python",
+      "LangChain",
+      "Sentence Transformers",
+      "FAISS",
+      "Groq",
+      "FastAPI"
+    ],
+    "github": "https://github.com/csequenc/ai-rag-agent",
+    "featured": true
+  },
+  {
+    "id": "grokking",
+    "title": "Grokking",
+    "subtitle": "Delayed generalization in a small Transformer",
+    "status": "Reproduction study",
+    "summary": "When does a Transformer move from memorizing examples to learning modular addition? I tracked training and test accuracy across 20,000 updates.",
+    "bullets": [
+      "Trained a two-layer Transformer to predict (a + b) mod 97.",
+      "Compared training fractions of 30% and 50% with weight decay of 0.1 and 1.0.",
+      "Recorded one run per configuration. The curves illustrate how the delay varied across these runs."
+    ],
+    "stack": [
+      "Python",
+      "PyTorch",
+      "Matplotlib"
+    ],
+    "github": "https://github.com/csequenc/grokking-reproduction",
+    "featured": true
   }
 ]

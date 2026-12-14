@@ -82,6 +82,16 @@ KNOWLEDGE: list[dict[str, str | list[str]]] = [
         ),
     },
     {
+        "id": "grokking",
+        "title": "Grokking reproduction",
+        "keywords": ["grokking", "generalization", "modular addition", "weight decay"],
+        "content": (
+            "Ishaan tracked a two-layer Transformer on addition modulo 97 for 20,000 "
+            "updates. He compared train fractions 0.3 and 0.5 with weight decay 0.1 "
+            "and 1.0. There was one run per configuration."
+        ),
+    },
+    {
         "id": "lora-dora-overview",
         "title": "LoRA vs DoRA - experimental setup",
         "keywords": [
@@ -106,11 +116,9 @@ KNOWLEDGE: list[dict[str, str | list[str]]] = [
             "training", "benchmark", "results"
         ],
         "content": (
-            "The LoRA vs. DoRA experiments reported 89.7% per-example agreement. "
-            "The observed accuracy difference between the methods was "
-            "indistinguishable from training noise in the experiments. DoRA had "
-            "approximately 10-16% lower training throughput. The additional cost was "
-            "traced to per-step weight-norm computation. The study emphasizes "
+            "LoRA and DoRA agreed on correctness for 87.67% to 89.67% of examples "
+            "across three seeds. The accuracy lead changed hands. In seed 44, "
+            "LoRA training took 3h 04m and DoRA took 3h 22m. The study emphasizes "
             "controlled comparisons, multiple random seeds, execution-based "
             "evaluation, and analysis of the practical trade-offs between the methods. "
             "It does not establish that one method is universally more accurate."
@@ -143,11 +151,11 @@ KNOWLEDGE: list[dict[str, str | list[str]]] = [
             "guardrail", "prompt injection", "testing"
         ],
         "content": (
-            "The RAG and Agentic AI System includes a gold-question evaluation "
+            "The RAG and Agentic AI System includes a 24-case evaluation "
             "pipeline using LLM-as-judge scoring. Its evaluation dimensions include "
             "correctness, grounding, hallucination, and completeness. Regression "
             "tests are used to assess changes across iterations. The system also "
-            "implements and evaluates a prompt-injection guardrail. Its FastAPI "
+            "instructs the generator to ignore commands inside retrieved text. Its FastAPI "
             "REST API includes structured request logging. These components support "
             "systematic evaluation of response quality and safer handling of "
             "untrusted input."

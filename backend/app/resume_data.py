@@ -131,15 +131,12 @@ RESUME_DATA = {
                     "held-out examples."
                 ),
                 (
-                    "Repeated experiments across three seeds; per-example "
-                    "agreement (89.7%) and query-complexity analysis showed "
-                    "the accuracy gap was indistinguishable from training noise."
+                    "Across three seeds, agreement on correctness ranged from "
+                    "87.67% to 89.67%. The accuracy lead changed hands."
                 ),
                 (
-                    "Measured a reproducible ~10-16% lower DoRA training "
-                    "throughput across seeds and traced the cost to "
-                    "per-step weight-norm computation; published methodology, "
-                    "results, and reproducible evaluation tooling."
+                    "Training took 3h 04m for LoRA and 3h 22m for DoRA in seed 44."
+                    " Published methodology and evaluation tooling."
                 ),
             ],
             "evidence": [
@@ -148,12 +145,23 @@ RESUME_DATA = {
                 "Spider text-to-SQL benchmark",
                 "300 held-out examples",
                 "Experiments across three seeds",
-                "89.7% per-example agreement",
-                "~20% lower DoRA training throughput",
+                "87.67% to 89.67% per-example agreement",
+                "Seed 44 training times of 3h 04m and 3h 22m",
                 "Reproducible evaluation tooling",
             ],
         },
 
+        {
+            "name": "Grokking reproduction",
+            "type": "Reproduction study",
+            "technologies": ["Python", "PyTorch", "Matplotlib"],
+            "description": "Delayed generalization on addition modulo 97.",
+            "contributions": [
+                "Compared four training fraction and weight decay configurations.",
+                "Tracked training and test accuracy over 20,000 updates."
+            ],
+            "evidence": ["Two-layer Transformer", "Modular addition", "Learning curves"],
+        },
         {
             "name": "RAG & Agentic AI System",
             "type": "Independent Project",
@@ -176,13 +184,13 @@ RESUME_DATA = {
                     "then migrated the architecture to LangChain."
                 ),
                 (
-                    "Created a gold-question evaluation pipeline with "
+                    "Created a 24-case evaluation pipeline with "
                     "LLM-as-judge scoring for correctness, grounding, "
                     "hallucination, and completeness; used regression "
                     "tests to assess iterations."
                 ),
                 (
-                    "Implemented and evaluated a prompt-injection guardrail "
+                    "Added instructions to ignore commands in retrieved text "
                     "and exposed the system through a FastAPI REST API "
                     "with structured request logging."
                 ),
@@ -194,7 +202,7 @@ RESUME_DATA = {
                 "LangChain migration",
                 "LLM-as-judge evaluation",
                 "Correctness, grounding, hallucination, and completeness metrics",
-                "Prompt-injection guardrail",
+                "Prompt-level context handling",
                 "FastAPI REST API and request logging",
             ],
         },
