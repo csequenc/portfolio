@@ -1,13 +1,9 @@
 
 from __future__ import annotations
 
-from multiprocessing import context
 import re
 import os
-from collections import defaultdict, deque
 from functools import lru_cache
-from threading import Lock
-from time import monotonic
 from typing import Literal
 
 from dotenv import load_dotenv
@@ -16,6 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from groq import Groq
 from pydantic import BaseModel, Field
 
+from .rate_limit import RequestWindow
 from .knowledge import retrieve
 from .jd_matcher import analyze_job_description
 
@@ -27,8 +24,7 @@ app = FastAPI(
     description="Grounded portfolio assistant API",
 )
 
-_request_times: dict[str, deque[float]] = defaultdict(deque)
-_rate_lock = Lock()
+_requests = RequestWindow()
 
 origins = [
     origin.strip()
@@ -107,26 +103,16 @@ def health() -> dict[str, str]:
 # Portfolio chatbot
 # ---------------------------------------------------------------------
 
+def check_budget(request: Request) -> None:
+    client_ip = request.client.host if request.client else "unknown"
+    if not _requests.allow(client_ip):
+        raise HTTPException(status_code=429, detail="Please wait a minute before trying again.")
+
+
 @app.post("/api/chat", response_model=ChatResponse)
 def chat(payload: ChatRequest, request: Request) -> ChatResponse:
 
-    # Lightweight per-process abuse guard.
-    client_ip = request.client.host if request.client else "unknown"
-    now = monotonic()
-
-    with _rate_lock:
-        recent = _request_times[client_ip]
-
-        while recent and now - recent[0] > 60:
-            recent.popleft()
-
-        if len(recent) >= 20:
-            raise HTTPException(
-                status_code=429,
-                detail="Too many questions in a short period. Please wait a minute and try again.",
-            )
-
-        recent.append(now)
+    check_budget(request)
 
     # Detect greetings so previous topics don't contaminate retrieval.
     is_greeting = bool(
@@ -249,7 +235,8 @@ PORTFOLIO CONTEXT:
 # ---------------------------------------------------------------------
 
 @app.post("/api/jd-match")
-def jd_match(payload: JDMatchRequest) -> dict:
+def jd_match(payload: JDMatchRequest, request: Request) -> dict:
+    check_budget(request)
 
     try:
         result = analyze_job_description(
